@@ -41,7 +41,12 @@ void LinuxMemoryManager::initializeTaskMemory(Task *pTask) {
     return MemoryAccessStatus::PAGE_HIT;
   }
 
-  return MemoryAccessStatus::PAGE_FAULT;
+  if (rState.seenVirtualPages.find(rMemoryPageAccess.vpn) ==
+      rState.seenVirtualPages.end()) {
+    return MemoryAccessStatus::COMPULSORY_PAGE_FAULT;
+  }
+
+  return MemoryAccessStatus::CAPACITY_PAGE_FAULT;
 }
 
 bool LinuxMemoryManager::handlePageFault(
@@ -79,6 +84,8 @@ bool LinuxMemoryManager::handlePageFault(
 
   rState.currentFramesUsed++;
   mGlobalFramesUsed++;
+
+  rState.seenVirtualPages.insert(rMemoryPageAccess.vpn);
 
   return dirtEvictionOccured;
 }
@@ -182,7 +189,7 @@ bool LinuxMemoryManager::evictOldest() {
 
 void LinuxMemoryManager::performOsAction() {
   if (mTaskMemoryStates.empty() ||
-      mGlobalFramesUsed !=
+      mGlobalFramesUsed <
           (mGlobalFrameLimit * LINUX_MGLRU_PROACTIVE_AGING_WATERMARK)) {
     return;
   }

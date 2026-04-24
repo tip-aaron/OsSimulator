@@ -5,7 +5,6 @@
 namespace os_simulator {
 constexpr uint8_t MIN_PRIORITY = 1;
 constexpr uint8_t MAX_PRIORITY = 10;
-constexpr uint64_t USER_CPU_HERTZ = 100;
 /**
  * 4KB pages
  */

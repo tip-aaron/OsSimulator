@@ -3,6 +3,7 @@
 #include <list>
 #include <set>
 #include <unordered_map>
+#include <unordered_set>
 #include <utility>
 
 #include "constants.hpp"
@@ -30,6 +31,7 @@ struct LocalMglruState {
     std::list<GlobalPageRef>::iterator git;
   };
 
+  unordered_set<uint64_t> seenVirtualPages;
   unordered_map<uint64_t, PageLocation> pageMap;
 
   uint32_t currentFramesUsed{0};

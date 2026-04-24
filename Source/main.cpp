@@ -25,7 +25,7 @@ void printTableSeparator(int width, char fill = '-') {
 int main(int argc, char *argv[]) {
   string workloadRoot = (argc > 1) ? argv[1] : ".";
 
-  cout << "Loading workload from: " << workloadRoot << "..." << endl;
+  cout << endl << "Loading workload from: " << workloadRoot << "" << endl;
   WorkloadParser parser(workloadRoot);
 
   vector<unique_ptr<Task>> tasks =

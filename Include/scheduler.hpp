@@ -1,5 +1,6 @@
 #pragma once
 
+#include <map>
 #include <string>
 
 #include "task.hpp"
@@ -7,6 +8,19 @@
 using namespace std;
 
 namespace os_simulator {
+struct SchedulerDebugFrame {
+  /** Size of RB-Tree (CFS) or Priority Queue (MLFQ) */
+  uint64_t readyQueueSize;
+  /** Sum of all waiting time in queue (Latency) */
+  uint64_t totalPendingTicks;
+
+  /**Allows schedulers to pass custom algorithm-specific stats
+   * (e.g., "vruntimedrift" for CFS or "Active Priority Level" for
+   * Windows)
+   */
+  map<string, double> customMetrics;
+};
+
 /**
  * @brief The generic interface for all CPU Scheduling algorithms.
  * The Engine interacts exclusively with this interface, remaining blind
@@ -74,5 +88,7 @@ class IScheduler {
                                         Task *pNewTask) const = 0;
 
   [[nodiscard]] virtual Task *getTask(uint16_t taskId) = 0;
+
+  [[nodiscard]] virtual SchedulerDebugFrame getDebugFrame() const = 0;
 };
 }  // namespace os_simulator

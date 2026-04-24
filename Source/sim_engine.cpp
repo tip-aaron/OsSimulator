@@ -207,7 +207,11 @@ void SimulationEngine::handleTaskMemoryAccess(Task *task) {
                                 task->getNextPageAccess().value()->accessCount);
 
   switch (status) {
-    case os_simulator::MemoryAccessStatus::PAGE_FAULT:
+    case os_simulator::MemoryAccessStatus::CAPACITY_PAGE_FAULT:
+      mMetrics->memory.recordPageFault(task->getId());
+      handleMemoryPageFault(task);
+      break;
+    case os_simulator::MemoryAccessStatus::COMPULSORY_PAGE_FAULT:
       handleMemoryPageFault(task);
       break;
     case os_simulator::MemoryAccessStatus::PAGE_HIT:
@@ -255,8 +259,6 @@ void SimulationEngine::handleMemoryPageFault(Task *task) {
   bool wasDirty = memoryManager->handlePageFault(task, *access);
   uint64_t ioDelay = BACKING_STORE_READ_LATENCY_MS +
                      (wasDirty ? BACKING_STORE_WRITE_LATENCY_MS : 0);
-
-  mMetrics->memory.recordPageFault(task->getId());
 
   if (memoryManager->needsOsAction()) {
     eventQueue->schedule(

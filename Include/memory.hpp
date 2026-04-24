@@ -8,8 +8,9 @@ using namespace std;
 
 namespace os_simulator {
 enum class MemoryAccessStatus {
-  PAGE_HIT,   // The page was already in physical RAM. Fast access!
-  PAGE_FAULT  // The page was not in RAM. Engine must fetch it from disk.
+  PAGE_HIT,               // The page was already in physical RAM. Fast access!
+  COMPULSORY_PAGE_FAULT,  // First time access (Ignore for penalty stats)
+  CAPACITY_PAGE_FAULT     // Evicted and re-requested (Penalize this)};
 };
 
 class IMemoryManager {

@@ -141,6 +141,24 @@ class LinuxScheduler : public IScheduler {
 
   [[nodiscard]] bool empty() override { return runQueueEmpty(); }
 
+  SchedulerDebugFrame getDebugFrame() const override {
+    SchedulerDebugFrame frame;
+
+    frame.readyQueueSize = mRunQueue.size();
+
+    uint64_t now = 0;
+
+    frame.totalPendingTicks =
+        mRunQueue.sum<uint64_t>([now](const TaskHandle &h) {
+          return now + h.pTask->task->getArrivalTime();
+        });
+
+    frame.customMetrics["vruntimeDrift"] =
+        mRunQueue.getMax().pTask->vruntime - mRunQueue.getMin().pTask->vruntime;
+
+    return frame;
+  }
+
  private:
   uint64_t mTotalRunqueueWeight{0};
 

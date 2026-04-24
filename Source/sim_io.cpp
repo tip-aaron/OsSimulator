@@ -7,7 +7,6 @@
 #include <fstream>
 #include <iostream>
 #include <memory>
-#include <ostream>
 #include <sim_io.hpp>
 #include <stdexcept>
 #include <string>
@@ -19,7 +18,6 @@ using namespace std;
 using namespace os_simulator;
 
 namespace {
-// Helper to extract the next delimited token from a string_view
 std::string_view next_token(std::string_view &sv, char delimiter) {
   size_t pos = sv.find(delimiter);
   std::string_view token = sv.substr(0, pos);
@@ -31,7 +29,6 @@ std::string_view next_token(std::string_view &sv, char delimiter) {
   return token;
 }
 
-// Helper to extract the next whitespace-delimited token
 std::string_view next_ws_token(std::string_view &sv) {
   sv.remove_prefix(std::min(sv.find_first_not_of(" \t"), sv.size()));
   size_t pos = sv.find_first_of(" \t");
@@ -44,7 +41,6 @@ std::string_view next_ws_token(std::string_view &sv) {
   return token;
 }
 
-// High-performance integer parser using std::from_chars
 template <typename T>
 T parse_int(std::string_view sv, int base = 10) {
   T value = 0;
@@ -63,8 +59,6 @@ T parse_int(std::string_view sv, int base = 10) {
   return value;
 }
 
-// Reusable file reader that processes files in chunks to avoid large
-// allocations
 template <typename LineProcessor>
 void processFileByChunks(const std::filesystem::path &path,
                          LineProcessor processor) {
@@ -86,7 +80,6 @@ void processFileByChunks(const std::filesystem::path &path,
 
     size_t last_newline = chunk.find_last_of('\n');
 
-    // If the chunk doesn't have a newline, expand buffer and read more
     if (last_newline == std::string_view::npos) {
       leftover_size = total_size;
       if (leftover_size == buffer.size()) {
@@ -112,13 +105,11 @@ void processFileByChunks(const std::filesystem::path &path,
       pos = nl_pos + 1;
     }
 
-    // Move leftover fragment to the front of the buffer for the next read
     leftover_size = total_size - (last_newline + 1);
     std::memmove(buffer.data(), buffer.data() + last_newline + 1,
                  leftover_size);
   }
 
-  // Process any remaining bytes that didn't end in a newline
   if (leftover_size > 0) {
     std::string_view line(buffer.data(), leftover_size);
     if (!line.empty() && line.back() == '\r') line.remove_suffix(1);
@@ -140,8 +131,6 @@ void WorkloadParser::getTargetDirectories(
   rTaskDataPath = workloadDir / "processes.csv";
   rTracesDataPath = workloadDir / "traces";
 
-  cout << rTaskDataPath << endl;
-
   if (!filesystem::exists(rTaskDataPath)) {
     throw runtime_error("Task file not found! Looked at: " +
                         filesystem::absolute(rTaskDataPath).string());
@@ -159,8 +148,6 @@ vector<unique_ptr<MemoryPageAccess>> WorkloadParser::parseTraceFile(
     throw runtime_error("Trace file not found: " + tracesDataPath.string());
   }
 
-  cout << "\tParsing trace file..." << endl;
-
   vector<unique_ptr<MemoryPageAccess>> memoryPageAccesses;
   uint64_t cumulativeTaskTicks = 0;
 
@@ -174,8 +161,6 @@ vector<unique_ptr<MemoryPageAccess>> WorkloadParser::parseTraceFile(
       return;
     }
 
-    // Convert string_view to string for from_string if it doesn't natively
-    // support string_view
     MemoryPageAccessType memoryPageAccessType =
         from_string(std::string(accessTypeStr));
     uint64_t vpn = 0;
@@ -233,8 +218,6 @@ unique_ptr<Task> WorkloadParser::parseCsvLine(
   std::string_view priorityStr = next_token(rLine, ',');
   std::string_view burstTimeStr = next_token(rLine, ',');
   std::string_view arrivalTimeStr = next_token(rLine, ',');
-
-  cout << "Parsing task#" << idStr << "" << endl;
 
   int id = parse_int<int>(idStr);
   int priority = parse_int<int>(priorityStr);

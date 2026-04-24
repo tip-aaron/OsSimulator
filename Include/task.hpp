@@ -68,6 +68,7 @@ class Task {
   optional<uint64_t> mStartTime{std::nullopt};
   uint64_t mCompletionTime{0};
   uint32_t mPageFaults{0};
+  uint32_t mCompulsoryPageFaults{0};
 
   vector<unique_ptr<MemoryPageAccess>> mPageSequence;
   size_t mNextAccessIndex = 0;
@@ -110,7 +111,12 @@ class Task {
   void block() {
     if (mState == TaskState::RUNNING) {
       mState = TaskState::BLOCKED;
-      mPageFaults++;
+
+      if (mCompulsoryPageFaults == 0) {
+        mCompulsoryPageFaults++;
+      } else {
+        mPageFaults++;
+      }
     }
   }
 

@@ -1,6 +1,5 @@
 #include <algorithm>
 #include <constants.hpp>
-#include <iostream>
 #include <linux_scheduler.hpp>
 #include <memory>
 #include <scheduler.hpp>

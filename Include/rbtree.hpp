@@ -278,12 +278,29 @@ class RbTree {
    * @brief Finds the smallest value in a given subtree (always the furthest
    * left).
    */
-  RbTreeNode<T> *findMinimumNode(RbTreeNode<T> *pNode) {
+  RbTreeNode<T> *findMinimumNode(RbTreeNode<T> *pNode) const {
     while (pNode->pLeftChild != pMEmptyLeaf) {
       pNode = pNode->pLeftChild;
     }
 
     return pNode;
+  }
+
+  /**
+   * @brief Internal recursive accumulator.
+   * @tparam R The numeric type to return (e.g., uint64_t, double).
+   * @tparam F The callable type (lambda/function).
+   */
+  template <typename R, typename F>
+  R accumulate(RbTreeNode<T> *pNode, F func) const {
+    if (pNode == pMEmptyLeaf) {
+      return R(0);
+    }
+
+    // Process this node + left subtree + right subtree
+    return static_cast<R>(func(pNode->data)) +
+           accumulate<R>(pNode->pLeftChild, func) +
+           accumulate<R>(pNode->pRightChild, func);
   }
 
  public:
@@ -307,6 +324,22 @@ class RbTree {
     destroyTree(pMRootNode);
 
     delete pMEmptyLeaf;
+  }
+
+  template <typename R, typename F>
+  R sum(F func) const {
+    return accumulate<R>(pMRootNode, func);
+  }
+
+  const T &getMin() const { return findMinimumNode(pMRootNode)->data; }
+
+  const T &getMax() const {
+    RbTreeNode<T> *pCurrent = pMRootNode;
+
+    while (pCurrent->pRightChild != pMEmptyLeaf)
+      pCurrent = pCurrent->pRightChild;
+
+    return pCurrent->data;
   }
 
   void insert(T value) {

@@ -34,6 +34,7 @@ echo ""
 
 # Navigate up one directory from scripts/ to run the python file
 # Note: You may need to change 'python3' to 'python' depending on your environment
+rm -rf ./workloads/*
 python3 workload_generator/main.py --mode "$mode"
 
 echo ""
